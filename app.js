@@ -518,7 +518,6 @@ function loadPhotoLibrary() {
       return res.json();
     })
     .then(function(data) {
-      const uploadBtn = bgGrid.querySelector('label.bg-upload-btn');
       data.photos.filter(function(p) { return !p.retired; }).forEach(function(p) {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -529,7 +528,7 @@ function loadPhotoLibrary() {
         btn.addEventListener('click', function() {
           selectBg(PHOTO_LIBRARY + p.src, btn);
         });
-        bgGrid.insertBefore(btn, uploadBtn);
+        bgGrid.appendChild(btn);   // after the upload button, which stays first
       });
     })
     .catch(function() {
@@ -549,7 +548,7 @@ inpBg.addEventListener('change', async function() {
   if (!existing) {
     existing = document.createElement('button');
     existing.className = 'bg-thumb bg-thumb-custom';
-    bgGrid.insertBefore(existing, bgGrid.querySelector('label.bg-upload-btn'));
+    bgGrid.querySelector('label.bg-upload-btn').after(existing);
   }
   existing.style.backgroundImage = 'url(' + dataUrl + ')';
   selectBg(dataUrl, existing);

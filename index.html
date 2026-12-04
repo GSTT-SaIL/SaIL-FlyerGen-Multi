@@ -209,6 +209,18 @@
     gap: 6px;
   }
 
+  /* The photo library keeps growing: show about four rows, then scroll.
+     The padding keeps the selected ring from being clipped. */
+  #bg-grid {
+    grid-auto-rows: max-content;   /* or the rows squash to fit instead of scrolling */
+    max-height: 228px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: 4px;
+    margin: -4px;
+  }
+
   .color-grid {
     display: grid;
     grid-template-columns: repeat(8, 1fr);
