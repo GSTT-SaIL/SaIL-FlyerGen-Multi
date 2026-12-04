@@ -503,11 +503,42 @@ colorGrid.querySelectorAll('.color-swatch[data-color]').forEach(function(btn) {
   });
 });
 
-bgGrid.querySelectorAll('.bg-thumb[data-src]').forEach(function(btn) {
-  btn.addEventListener('click', function() {
-    selectBg(btn.dataset.src, btn);
-  });
-});
+// Preset photos come from the shared SaIL photo library
+// (https://github.com/GSTT-SaIL/Photos): add photos there, not here.
+const PHOTO_LIBRARY = 'https://gstt-sail.github.io/Photos/';
+
+// The library allows cross-site use, so the photo can still be drawn into
+// the downloaded image.
+bgImage.crossOrigin = 'anonymous';
+
+function loadPhotoLibrary() {
+  fetch(PHOTO_LIBRARY + 'photos.json')
+    .then(function(res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(function(data) {
+      const uploadBtn = bgGrid.querySelector('label.bg-upload-btn');
+      data.photos.filter(function(p) { return !p.retired; }).forEach(function(p) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bg-thumb';
+        btn.title = p.alt;
+        btn.setAttribute('aria-label', p.alt);
+        btn.style.backgroundImage = "url('" + PHOTO_LIBRARY + p.thumb + "')";
+        btn.addEventListener('click', function() {
+          selectBg(PHOTO_LIBRARY + p.src, btn);
+        });
+        bgGrid.insertBefore(btn, uploadBtn);
+      });
+    })
+    .catch(function() {
+      bgGrid.insertAdjacentHTML('beforebegin',
+        '<span class="hint">Couldn\'t load the photo library. Check your connection, or upload your own image.</span>');
+    });
+}
+
+loadPhotoLibrary();
 
 inpBg.addEventListener('change', async function() {
   const file = inpBg.files[0];
